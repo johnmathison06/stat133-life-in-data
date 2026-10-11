@@ -1,0 +1,194 @@
+---
+title: Your Life in Data
+author: Your Name Here
+format: revealjs
+---
+
+<!--
+How this Deck is Organized
+
+Each part of the project starts with a title slide (a line beginning with
+a single #). Each lettered subpart gets two slides (lines beginning with ##):
+
+1. A results slide, titled with the subpart's letter and title, e.g.
+   "## B. Import". It shows your results only, as an explanatory display:
+   a plot, a table, or a few sentences. Its code cell has `echo: false`,
+   so the code runs but isn't shown. Show what the subpart's "On your
+   slide" line asks for; be ready to answer its numbered questions out loud.
+
+2. A code slide, titled the same with ": Code" added, e.g.
+   "## B. Import: Code". Its chunk has no code of its own. `ref.label`
+   points it at the results slide's code cell (by that cell's `label`), so it
+   shows that code without running it a second time. Leave these cell options
+   as they are.
+
+Subparts with no code (Part 1 A and F, Part 2 F) have a results slide only.
+
+Code slides are marked {.scrollable} so long code still fits. For data frame output, send the data frame through the `gt()` function in the `gt` package to make it display professionally. These slides are very customizable. To really polish them up, read the documentation: https://quarto.org/docs/presentations/revealjs/.
+-->
+
+```{r}
+#| label: setup
+#| include: false
+# Load the packages you use here.
+```
+
+# Part 1: Staff YouTube Data
+
+## A. Predict
+
+[Your predictions here.]
+
+## B. Import
+
+```{r}
+#| label: p1-b
+#| echo: false
+# Your code here.
+```
+
+## B. Import: Code {.scrollable}
+
+```{r}
+#| ref.label: p1-b
+#| eval: false
+#| echo: true
+```
+
+## C. Clean
+
+```{r}
+#| label: p1-c
+#| echo: false
+# Your code here.
+```
+
+## C. Clean: Code {.scrollable}
+
+```{r}
+#| ref.label: p1-c
+#| eval: false
+#| echo: true
+```
+
+## D. Check the Times
+
+```{r}
+#| label: p1-d
+#| echo: false
+# Your code here.
+```
+
+## D. Check the Times: Code {.scrollable}
+
+```{r}
+#| ref.label: p1-d
+#| eval: false
+#| echo: true
+```
+
+## E. Join
+
+```{r}
+#| label: p1-e
+#| echo: false
+# Your code here.
+```
+
+## E. Join: Code {.scrollable}
+
+```{r}
+#| ref.label: p1-e
+#| eval: false
+#| echo: true
+```
+
+## F. Compare to the Record
+
+[Your list of actions that left no trace here.]
+
+# Part 2: Your App, Your Data
+
+## A. Take Inventory
+
+```{r}
+#| label: p2-a
+#| echo: false
+# Your code here.
+```
+
+## A. Take Inventory: Code {.scrollable}
+
+```{r}
+#| ref.label: p2-a
+#| eval: false
+#| echo: true
+```
+
+## B. When Did It Happen?
+
+```{r}
+#| label: p2-b
+#| echo: false
+# Your code here.
+```
+
+## B. When Did It Happen?: Code {.scrollable}
+
+```{r}
+#| ref.label: p2-b
+#| eval: false
+#| echo: true
+```
+
+## C. What Did You Do?
+
+```{r}
+#| label: p2-c
+#| echo: false
+# Your code here.
+```
+
+## C. What Did You Do?: Code {.scrollable}
+
+```{r}
+#| ref.label: p2-c
+#| eval: false
+#| echo: true
+```
+
+## D. Was I in Class?
+
+```{r}
+#| label: p2-d
+#| echo: false
+# Your code here.
+```
+
+## D. Was I in Class?: Code {.scrollable}
+
+```{r}
+#| ref.label: p2-d
+#| eval: false
+#| echo: true
+```
+
+## E. Your Question
+
+```{r}
+#| label: p2-e
+#| echo: false
+# Your code here.
+```
+
+## E. Your Question: Code {.scrollable}
+
+```{r}
+#| ref.label: p2-e
+#| eval: false
+#| echo: true
+```
+
+## F. What Do They Know?
+
+[Your answer here.]
