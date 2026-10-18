@@ -1,6 +1,6 @@
 ---
 title: Your Life in Data
-author: Your Name Here
+author: John Mathison
 format: revealjs
 ---
 
@@ -30,6 +30,9 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: setup
 #| include: false
+   library(tidyverse)
+   library(jsonlite)
+   library(gt)
 # Load the packages you use here.
 ```
 
@@ -37,14 +40,28 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 
 ## A. Predict
 
-[Your predictions here.]
+- **Watch history:** 5 records: Rosling, Texas Sun (×2), Tú sí sabes quererme, Sinnerman
+- **Search history:** 4 records: hans rosling 200 countries, 3blue1brown central limit theorem, galton board, hasta la raíz
+- **stat133 playlist:** Rosling, Texas Sun, Tú sí sabes quererme, Central Limit Theorem
+- **Subscriptions:** 3Blue1Brown, Khruangbin
 
 ## B. Import
 
 ```{r}
 #| label: p1-b
 #| echo: false
-# Your code here.
+path <- "data-staff/YouTube and YouTube Music"
+
+list.files(path, recursive = TRUE)
+
+watches  <- fromJSON(file.path(path, "history/watch-history.json"))
+searches <- fromJSON(file.path(path, "history/search-history.json"))
+
+playlists     <- read_csv(file.path(path, "playlists/playlists.csv"))
+stat133       <- read_csv(file.path(path, "playlists/stat133-videos.csv"))
+subscriptions <- read_csv(file.path(path, "subscriptions/subscriptions.csv"))
+
+head(watches)
 ```
 
 ## B. Import: Code {.scrollable}
@@ -60,7 +77,27 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p1-c
 #| echo: false
-# Your code here.
+watches <- watches |>
+  unnest(subtitles, keep_empty = TRUE) |>
+  rename(channel = name)
+watches <- watches |>
+  mutate(
+    title    = str_remove(title, "^Watched "),
+    video_id = str_extract(titleUrl, "(?<=v=)[^&]+")
+  )
+searches <- searches |>
+  mutate(
+    title = str_remove(title, "^Searched for "),
+    terms = str_extract(titleUrl, "(?<=search_query=).*")
+  )
+watches <- watches |>
+  separate_wider_delim(title, delim = " - ",
+                       names = c("artist", "song"),
+                       too_few = "align_start", too_many = "merge",
+                       cols_remove = FALSE)
+
+watches |> select(title, channel, video_id, artist, song) |> gt()
+searches |> select(title, terms) |> gt()
 ```
 
 ## C. Clean: Code {.scrollable}
@@ -76,7 +113,19 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p1-d
 #| echo: false
-# Your code here.
+watch_times <- watches |>
+  mutate(
+    time    = ymd_hms(time),
+    time_pt = with_tz(time, "America/Los_Angeles"),
+    what_we_did = case_when(
+      str_detect(title, "Rosling")   ~ "12:50:17",
+      str_detect(title, "Tú sí")     ~ "13:02:34",
+      str_detect(title, "Sinnerman") ~ "13:09:25",
+      str_detect(title, "Texas Sun") ~ "13:15:08"
+    )
+  ) |>
+  select(title, time_pt, what_we_did)
+watch_times
 ```
 
 ## D. Check the Times: Code {.scrollable}
@@ -92,7 +141,23 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p1-e
 #| echo: false
-# Your code here.
+stat133 |>
+  left_join(watches, by = c("Video ID" = "video_id")) |>
+  select(`Video ID`, title)
+
+saved_not_watched <- stat133 |>
+  anti_join(watches, by = c("Video ID" = "video_id"))
+
+watched_not_saved <- watches |>
+  anti_join(stat133, by = c("video_id" = "Video ID")) |>
+  select(title, video_id)
+
+subs_watched <- subscriptions |>
+  inner_join(watches, by = c("Channel Title" = "channel"))
+
+saved_not_watched
+watched_not_saved
+subs_watched |> select(`Channel Title`, title)
 ```
 
 ## E. Join: Code {.scrollable}
@@ -105,7 +170,14 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 
 ## F. Compare to the Record
 
-[Your list of actions that left no trace here.]
+- One of the two Texas Sun plays (only 1 recorded)
+- The stalled Rosling load at 12:43
+- All six ads (Fancy Feast, Marriott, ASU, Ticketmaster, St. Jude, Home Depot)
+- The Like on Tú sí sabes quererme
+- The silent preview of the Central Limit Theorem video
+- The pauses, and how long each video was watched
+- Opening the 3Blue1Brown channel page
+- Choosing Khruangbin out of the three channels on Texas Sun
 
 # Part 2: Your App, Your Data
 
@@ -114,7 +186,22 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-a
 #| echo: false
-# Your code here.
+files2 <- list.files("data", recursive = TRUE)
+tibble(file = files2) |>
+  mutate(format = case_when(
+    str_detect(file, "\\.json$") ~ "JSON",
+    str_detect(file, "\\.csv$")  ~ "CSV",
+    TRUE                         ~ "Other"
+  )) |>
+  count(format)
+paths <- list.files("data", pattern = "Streaming_History_Audio_.*\\.json$",
+                    recursive = TRUE, full.names = TRUE)
+events <- lapply(paths, fromJSON) |>
+  bind_rows()
+events |>
+  select(ts, master_metadata_track_name, master_metadata_album_artist_name,
+         ms_played, skipped) |>
+  head()
 ```
 
 ## A. Take Inventory: Code {.scrollable}
@@ -130,7 +217,20 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-b
 #| echo: false
-# Your code here.
+events <- events |>
+  mutate(time = with_tz(ymd_hms(ts), "America/Los_Angeles"))
+log_start <- min(events$time)
+log_end   <- max(events$time)
+log_span  <- as.duration(log_end - log_start)
+events |>
+  count(day = wday(time, label = TRUE), hour = hour(time)) |>
+  ggplot(aes(x = hour, y = day, fill = n)) +
+  geom_tile() + 
+  labs(title = "When I Listen to Spotify",
+       subtitle = paste0(format(log_start, "%b %d, %Y"), " to ",
+                         format(log_end, "%b %d, %Y"), " (",
+                         round(as.numeric(log_span, "years"), 1), " years)"),
+       x = "Hour of day (Pacific time)", y = NULL, fill = "Plays")
 ```
 
 ## B. When Did It Happen?: Code {.scrollable}
@@ -146,7 +246,21 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-c
 #| echo: false
-# Your code here.
+songs <- events |>
+  filter(!is.na(master_metadata_track_name)) |>
+  rename(track = master_metadata_track_name,
+         artist = master_metadata_album_artist_name) |>
+  mutate(song = track |>
+           str_remove(" - .*$") |>
+           str_remove("\\s*\\((feat|with)\\.? [^)]*\\)") |>
+           str_squish())
+
+songs |>
+  count(song, artist, sort = TRUE) |>
+  slice_head(n = 10) |>
+  ggplot(aes(x = n, y = fct_reorder(song, n))) +
+  geom_col() +
+  labs(title = "My 10 Most-Played Songs on Spotify")
 ```
 
 ## C. What Did You Do?: Code {.scrollable}
@@ -162,7 +276,39 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-d
 #| echo: false
-# Your code here.
+schedule <- tribble(
+  ~day,  ~course,       ~start, ~end,
+  "Mon", "Stat 133",    8.5,    9.5,
+  "Wed", "Stat 133",    8.5,    9.5,
+  "Fri", "Stat 133",    8.5,    9.5,
+  "Mon", "Stat 133",    10,     12, 
+  "Tue", "Anthro 2AC",  9.5,    11,
+  "Thu", "Anthro 2AC",  9.5,    11,
+  "Fri", "Anthro 2AC",  11,     12,  
+  "Mon", "Econ 139",    14,     15,
+  "Wed", "Econ 139",    14,     15,
+  "Fri", "Econ 139",    14,     15,
+  "Mon", "Econ 140",    18.5,   20,
+  "Wed", "Econ 140",    18.5,   20,
+  "Thu", "Econ 140",    8,      9.5
+)
+
+events <- events |>
+  mutate(day      = as.character(wday(time, label = TRUE)),
+         clock    = hour(time) + minute(time) / 60,
+         event_id = row_number())
+
+joined <- events |>
+  left_join(schedule, by = "day", relationship = "many-to-many")
+
+in_class <- joined |>
+  filter(clock >= start, clock <= end,
+         time >= ymd("2026-08-26", tz = "America/Los_Angeles"))
+
+in_class |>
+  group_by(course) |>
+  summarise(events = n_distinct(event_id)) |>
+  arrange(desc(events))
 ```
 
 ## D. Was I in Class?: Code {.scrollable}
@@ -178,7 +324,25 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 ```{r}
 #| label: p2-e
 #| echo: false
-# Your code here.
+events |>
+  filter(time >= ymd("2021-01-01", tz = "America/Los_Angeles")) |>
+  mutate(
+    period = case_when(
+      hour(time) >= 5  & hour(time) < 12 ~ "Morning (5am–12pm)",
+      hour(time) >= 12 & hour(time) < 17 ~ "Afternoon (12–5pm)",
+      hour(time) >= 17 & hour(time) < 22 ~ "Evening (5–10pm)",
+      TRUE                               ~ "Night (10pm–5am)"
+    ),
+    period = factor(period, levels = c("Morning (5am–12pm)", "Afternoon (12–5pm)",
+                                       "Evening (5–10pm)", "Night (10pm–5am)")),
+    year = year(time)
+  ) |>
+  count(year, period) |>
+  ggplot(aes(x = factor(year), y = n, fill = period)) +
+  geom_col(position = "fill") +
+  scale_y_continuous(labels = scales::percent) +
+  labs(title = "How has my listening patterns changed over the years?",
+       x = "Year", y = "Share of plays", fill = NULL)
 ```
 
 ## E. Your Question: Code {.scrollable}
@@ -191,4 +355,5 @@ Code slides are marked {.scrollable} so long code still fits. For data frame out
 
 ## F. What Do They Know?
 
-[Your answer here.]
+1. They will know that I listen to mostly country music and my favorite artist is Morgan Wallen. They also know my daily schedule where I wake up around 8 and my peak listening is midday and then by 10pm is drops off. Finally, they can also tell my location, where I am when listening and also what device I'm listening on.  It’s easy to assume I’m asleep from 2–6 am because there’s almost no listening then, but no Spotify only means no Spotify. I could be awake studying, out, or using a different app.
+2. My IP address history, it has tracked where I have been while lsitneing for the past 10 years and the incognito plays, since incognito should mean thers is no recording. 
