@@ -1,0 +1,130 @@
+---
+title: Your Title Here
+author: Your Name Here
+format: dashboard
+---
+
+<!--
+How this Dashboard is Organized
+
+Each part of the project is a page of your dashboard: a line beginning with
+a single #.
+
+A dashboard runs its code cells from top to bottom, so the Results page can
+only show objects that were created above it. Write the code for each part
+in its cell just below this comment, save what you want to show (a plot, a
+table, a number) as an object, and then print those objects on the pages.
+These cells have `include: false`, so they run but show nothing. The cell
+for Part 5 is marked `cache: true` because it is slow: it reruns only when
+you change it or the code in the Part 2 cell (that's its `cache.extra`
+line). If you change the files it reads, delete the `project_cache/`
+folder so that it reruns.
+
+How you lay out each page is up to you, using the rows, columns, cards, and
+value boxes from the Dashboards lecture.
+
+Each page with code ends with a line like `page-code part-2` in double
+curly braces. It adds a Code button to the right end of the navbar: while
+that page is showing, the button opens a window with the code from the
+cell labeled `part-2`, so you can show it when you're asked how you
+computed a result. Keep this line at the bottom of each page. If you
+split a part's code across several cells, list all of their labels on it,
+e.g. `page-code part-2 part-2b`. The button comes from the `_extensions/`
+folder; leave that folder in your repo.
+
+The Data Cleaning page shows all of this with a toy example from the
+built-in `mpg` data set: its code is in the `part-2` cell, its plot is
+printed on the page, and the Code button shows its code. Delete the
+example once you've seen how it works.
+
+Put every data file you download in `data/` (shapefiles in
+`data/shapefiles/`), and save any cleaned data you write in `data/clean/`.
+The `.gitignore` file keeps git from committing the downloads, which are
+too large for GitHub, but commits `data/clean/`. A data file saved anywhere
+else would be committed.
+
+Commit and push project.qmd, project.html (your dashboard), the
+project_files/ folder, the _extensions/ folder, and data/clean/.
+-->
+
+```{r}
+#| label: setup
+#| include: false
+# Load the packages you use here.
+library(tidyverse)
+```
+
+```{r}
+#| label: part-2
+#| include: false
+# Your code here.
+
+# Example (delete): save the plot as an object; the Data Cleaning page prints it.
+example_plot <- ggplot(mpg, aes(x = displ, y = hwy)) +
+  geom_point()
+```
+
+```{r}
+#| label: part-3
+#| include: false
+# Your code here.
+```
+
+```{r}
+#| label: part-4
+#| include: false
+# Your code here.
+```
+
+```{r}
+#| label: part-5
+#| include: false
+#| cache: true
+#| cache.extra: !expr knitr::knit_code$get("part-2")
+# Your code here.
+```
+
+```{r}
+#| label: part-6
+#| include: false
+# Your code here.
+```
+
+# Results
+
+[Your answer here.]
+
+{{< page-code part-6 >}}
+
+# About the Data {scrolling="true"}
+
+[Your answer here.]
+
+# Data Cleaning
+
+[Your answer here.]
+
+```{r}
+#| title: "Example: delete this"
+example_plot
+```
+
+{{< page-code part-2 >}}
+
+# Exploratory Analysis
+
+[Your answer here.]
+
+{{< page-code part-3 >}}
+
+# Partisan Advantage
+
+[Your answer here.]
+
+{{< page-code part-4 >}}
+
+# Re-running the 2024 Election
+
+[Your answer here.]
+
+{{< page-code part-5 >}}
