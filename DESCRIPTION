@@ -1,9 +1,20 @@
-Package: yourpackagename
-Title: Your Title Here
+Package: berkeleytemps
+Title: Download and Analyze Historical Berkeley Temperatures
 Version: 0.1.0
 Authors@R: 
-    person("Your", "Name", , "you@berkeley.edu", role = c("aut", "cre"))
-Description: Your one-paragraph description here.
+    person("John", "Mathison", , "john_mathison@berkeley.edu", role = c("aut", "cre"))
+Description: Wraps the Open-Meteo historical weather API to download daily temperatures for any location and date range, and includes a data set of Berkeley September highs to compare recent decades with the 1990s.
 License: MIT + file LICENSE
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
+Imports: 
+    ggplot2,
+    httr2,
+    rlang
+Config/roxygen2/version: 8.1.1
+Suggests: 
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+Depends: 
+    R (>= 3.5)
+LazyData: true

@@ -1,6 +1,6 @@
 ---
-title: yourpackagename
-author: Your Name Here
+title: berkeleytemps
+author: John Mathison
 format: gfm
 output-file: README.md
 knitr:
@@ -49,37 +49,134 @@ devtools::load_all()
 
 ## Overview
 
-[Your answer here.]
+berkeleytemps downloads daily high temperatures from the [Open-Meteo Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) for any location and date range. It includes `septembers`, a data set of every September daily high in Berkeley from 1990 to 2025, and a function to plot yearly summaries. I use it to answer: how much warmer are
+Berkeley's Septembers now than in the 1990s?
 
 ## Installation
 
 ```{r}
 #| eval: false
-# Your code here.
+remotes::install_github("berkeley-stat133-projects/Project5-john_mathison")
 ```
+
+The API needs no key.
 
 ## Usage
 
-[Your answer here.]
+`get_temps()` downloads daily highs for a date range (Berkeley by default):
 
 ```{r}
 #| eval: false
-# Your code here.
+head(get_temps("1995-09-01", "1995-09-30"))
+```
+
+```
+        date temp_max
+1 1995-09-01     73.2
+2 1995-09-02     75.7
+3 1995-09-03     75.0
+4 1995-09-04     78.2
+5 1995-09-05     88.0
+6 1995-09-06     91.2
+```
+
+`plot_temps()` plots a yearly summary (`"mean"`, `"max"`, or `"min"`):
+
+```{r}
+#| label: fig-max
+#| fig-cap: "Hottest September day in Berkeley each year, 1990-2025."
+plot_temps(septembers, stat = "max")
+```
+
+The first rows of the `septembers` data set:
+
+```{r}
+head(septembers)
 ```
 
 ## Analysis
 
-[Your answer here.]
+**Question:** How much warmer are Berkeley's Septembers now than in the 1990s?
 
 ```{r}
-# Your code here.
+#| label: fig-mean
+#| fig-cap: "Average September daily high in Berkeley, 1990-2025."
+plot_temps(septembers, stat = "mean")
 ```
+
+Days at or above 90°F, by decade (the 2020s cover only 2020-2025):
+
+```{r}
+#| label: hot-days
+year <- as.integer(format(septembers$date, "%Y"))
+decade <- paste0(floor(year / 10) * 10, "s")
+table(decade[septembers$temp_max >= 90])
+```
+
+Berkeley's Septembers are not warmer than they were in the 1990s. The
+average September daily high was 78.8°F from 1990 to 1999 and 76.8°F
+from 2016 to 2025, about 2°F cooler (@fig-mean). The yearly averages
+also swing widely, from below 73°F in 2018 and 2023 to above 81°F in
+2015, so a 2°F difference is small next to the normal year-to-year
+variation.
+
+**Something unexpected:** Even though the average went down, the hottest
+days got hotter. Eight of the ten hottest September days since 1990 came
+in 2015 or later, including 109.7°F on September 6, 2022 (@fig-max).
+The table shows the same pattern: Berkeley had 22 September days at or
+above 90°F in the 1990s, 29 in the 2000s, and 33 in the 2010s. The 2020s
+have 16 in only six years, about 2.7 a year, still more than the 1990s'
+2.2 a year. Recent Septembers are more extreme in both directions:
+cooler on average, with more frequent and more severe heat waves.
+
+**Limitation:** Open-Meteo's historical data is modeled for a grid cell
+several kilometers wide, not measured by a thermometer in Berkeley, so
+it may smooth out the effect of the Bay's fog and miss local differences.
+Thirty-six years is also a short record for a variable this noisy.
 
 ## Testing
 
-[Your answer here.]
+**Typical inputs**
+
+- get_temps returns date and temp_max columns of the right types
+- get_temps returns only dates in the range asked for
+- get_temps returns one row per day with no repeated dates
+- plot_temps returns a ggplot
+- plot_temps plots one point per year
+
+**Edge cases**
+
+- get_temps returns one row when start and end are the same day
+- plot_temps works with a single year
+
+**Errors**
+
+- get_temps errors on a date that isn't a date
+- get_temps errors when given more than one start date
+- get_temps errors when start is after end
+- plot_temps errors on an unknown stat
+- plot_temps errors when columns are missing
+
+**Bug found:** get_temps errors when dates are numbers instead of strings.
+Before the fix, `get_temps(2024, 2025)` didn't error. R read the numbers
+as days since 1970 and quietly returned two days from July 1975. I wrote
+the test first and it failed, then added a check that the dates are
+strings, and it passed.
 
 ```{r}
 #| eval: false
-# Your code here.
+devtools::test()
+```
+
+```
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS __ ]
+```
+
+```{r}
+#| eval: false
+devtools::check()
+```
+
+```
+0 errors ✔ | 0 warnings ✔ | 0 notes ✔
 ```
