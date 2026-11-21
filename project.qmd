@@ -1,0 +1,109 @@
+---
+title: Second Opinion
+author: Your Name Here
+format:
+  html:
+    embed-resources: true
+    code-fold: true
+---
+
+<!--
+This report renders to one HTML file, with code folded so you can present
+from it. Each part has a section below, in the assignment's order: replace
+each [placeholder] and fill the empty chunks.
+
+Don't change the YAML, the setup chunk, the run-folder paths, or
+`error: true` in the Part 4 test chunk. The agent never runs here: open
+each run folder by itself in Positron for that.
+-->
+
+```{r}
+#| label: setup
+#| message: false
+library(tidyverse)
+library(readxl)
+library(testthat)
+
+zev <- read_excel(
+  "run-1/data/New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx",
+  sheet = "County"
+)
+```
+
+## Part 1: Your Original Answer
+
+```{r}
+#| label: original-code
+# Your Project 2 code for 2026 so far: the total, the totals by fuel type,
+# and the share (or your explanation of why you couldn't compute it).
+```
+
+[Your answers from Project 2. Label any you redid.]
+
+a. **One row of the County sheet represents, and so how I counted vehicles:** [Your answer here.]
+b. **The share's denominator:** [Your answer here.]
+
+## Part 2: Hand It Off
+
+- **Model:** [Model name here.]
+- **Calls approved:** [Number here.]
+- **The agent's answer to question 1:** [Quote it.]
+- **The agent's answer to question 2:** [Quote it.]
+
+## Part 3: Follow One Number
+
+a. **The number I followed:** [Which number, and its value.]
+
+| Step | Tool call (the tool, and the code it ran) | What came back | The claim it supports |
+|------|-------------------------------------------|----------------|-----------------------|
+| 1    | [ ]                                       | [ ]            | [ ]                   |
+
+b. **A claim with no tool result behind it:** [Quote it, or say how you checked that there's none.]
+
+c. **The share:** [Its numerator and denominator and where they came from, or what data it said it needed.]
+
+## Part 4: Check Its Work
+
+a. **Testing the agent's code on a few rows I can add up by hand:**
+
+```{r}
+#| label: test-agent-code
+#| error: true
+# a. The agent's fuel-type pipeline as a function, a small data frame whose
+#    answer you know, and expect_equal(). A failing test is a finding: keep it.
+```
+
+```{r}
+#| label: agent-code-rerun
+# b. The agent's code, with its paths changed to start at run-1/data/
+#    (or its pipelines started from zev).
+```
+
+b. [A table of each number: your answer, what the agent's code gives, and what the agent reported. For each disagreement, who is right and which step made the difference.]
+
+## Part 5: Change One Thing
+
+**What I changed:** [The prompt, the model, or nothing.]
+
+| Run | Model | What changed | Total right? | All three fuel types right? | Share | Tool calls | Tokens in | Tokens out |
+|-----|-------|--------------|--------------|-----------------------------|-------|------------|-----------|------------|
+| 1   |       | (none)       |              |                             |       |            |           |            |
+| 2   |       |              |              |                             |       |            |           |            |
+
+[What the change did, and how sure you can be from one run of each.]
+
+## Part 6: Clean It Together
+
+```{r}
+#| label: compare-cleanings
+#| message: false
+# Your clean data is in project-4/g24-clean.csv, the agent's is in
+# run-3/data/clean/, and the official totals are in
+# project-4/g24-results-by-district.xlsx.
+```
+
+[Where you and the agent decided differently, what each difference does to the data, and how both clean data sets compare with the official district totals.]
+
+## Part 7: Your Verdict
+
+[A paragraph or two.]
