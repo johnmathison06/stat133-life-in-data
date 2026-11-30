@@ -187,14 +187,16 @@ b. All three columns agree for every number: Electric 132,453, Hydrogen 171, PHE
 
 ## Part 5: Change One Thing
 
-**What I changed:** [The prompt, the model, or nothing.]
+**What I changed:** The model. Run 2 used the same prompt with gpt-oss in place of qwen3.
 
 | Run | Model | What changed | Total right? | All three fuel types right? | Share | Tool calls | Tokens in | Tokens out |
 |-----|-------|--------------|--------------|-----------------------------|-------|------------|-----------|------------|
-| 1   |       | (none)       |              |                             |       |            |           |            |
-| 2   |       |              |              |                             |       |            |           |            |
+| 1   | qwen3 | (none)       | Yes          | Yes                         | declined | 20      | 301,443   | 10,849     |
+| 2   | gpt-oss | Model      | Yes          | Yes                         | declined | 12      | ___       | ___        |
 
-[What the change did, and how sure you can be from one run of each.]
+Switching from qwen3 to gpt-oss did not change the answers: both models got 151,525 total, 132,453 Electric, 171 Hydrogen and 18,901 PHEV, and both declined the share because the workbook has no total for new light-duty vehicles. The change affected how each model got there. gpt-oss made 12 tool calls to qwen3's 20, did no cross-checks (qwen3 checked the ZIP sheet, looked for subtotal rows, and found the 363 vans), and one of its calls was malformed and had to be resent. It also tried to fetch a URL, `.../2024-11/cec-2026-zer0-emission-vehicle-sales.pdf`, that looks invented: "zer0" uses a zero, and a 2024 folder holding 2026 data makes no sense. I declined it. Both models also tried to look outside their folder, which I declined both times.
+
+With one run of each, I can't say whether these differences come from the model or from chance. The same model on the same prompt can take a different path. Both models agreeing on the numbers is reassuring, since they come straight from a simple sum, but telling the models apart would take several runs of each, like the class's pooled runs on Dec 2.
 
 ## Part 6: Clean It Together
 
