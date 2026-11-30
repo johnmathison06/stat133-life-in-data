@@ -203,13 +203,86 @@ With one run of each, I can't say whether these differences come from the model 
 ```{r}
 #| label: compare-cleanings
 #| message: false
-# Your clean data is in project-4/g24-clean.csv, the agent's is in
-# run-3/data/clean/, and the official totals are in
-# project-4/g24-results-by-district.xlsx.
+mine_clean  <- read_csv("project-4/g24-clean.csv",
+                        col_types = cols(SRPREC_KEY = "c"))
+agent_clean <- read_csv("run-3/data/clean/g24-clean.csv",
+                        col_types = cols(SRPREC_KEY = "c"))
+
+# Shape of each clean file
+tibble(
+  data = c("Mine (Project 4)", "Agent (run 3)"),
+  rows = c(nrow(mine_clean), nrow(agent_clean)),
+  cols = c(ncol(mine_clean), ncol(agent_clean))
+) |>
+  knitr::kable(format.args = list(big.mark = ","))
+
+# Columns one of us kept and the other dropped
+setdiff(names(mine_clean), names(agent_clean))
+setdiff(names(agent_clean), names(mine_clean))
+
+# Precincts one of us kept and the other dropped
+nrow(anti_join(mine_clean, agent_clean, by = "SRPREC_KEY"))
+nrow(anti_join(agent_clean, mine_clean, by = "SRPREC_KEY"))
+
+# Suppressed precincts left as NA in each file
+c(mine = sum(is.na(mine_clean$CNGDEM01)),
+  agent = sum(is.na(agent_clean$CNGDEM01)))
+
+# Both against the official district totals
+official <- read_excel("project-4/g24-results-by-district.xlsx",
+                       col_names = FALSE) |>
+  rename(label = ...1, cand1 = ...2, cand2 = ...3) |>
+  filter(label == "District Totals") |>
+  mutate(CDDIST = row_number(),
+         official = as.numeric(cand1) + as.numeric(cand2)) |>
+  select(CDDIST, official)
+
+district_totals <- function(df, who) {
+  df |>
+    mutate(cng_votes = rowSums(across(starts_with("CNG")), na.rm = TRUE)) |>
+    group_by(CDDIST) |>
+    summarise("{who}" := sum(cng_votes))
+}
+
+official_check <- official |>
+  left_join(district_totals(mine_clean, "mine"),  by = "CDDIST") |>
+  left_join(district_totals(agent_clean, "agent"), by = "CDDIST") |>
+  mutate(mine_diff = mine - official, agent_diff = agent - official)
+
+official_check |>
+  summarise(official = sum(official), mine = sum(mine), agent = sum(agent),
+            `mine short by` = sum(official) - sum(mine),
+            `agent short by` = sum(official) - sum(agent),
+            `largest district gap, mine (%)` = max(abs(mine_diff / official)) * 100,
+            `largest district gap, agent (%)` = max(abs(agent_diff / official)) * 100) |>
+  knitr::kable(digits = 2, format.args = list(big.mark = ","))
 ```
 
-[Where you and the agent decided differently, what each difference does to the data, and how both clean data sets compare with the official district totals.]
+Because I answered each of the agent's questions the way I did in Project 4,
+the two clean files are identical: 25,244 rows and 54 columns, the same
+precincts and columns, and the same 1,974 suppressed precincts left as NA.
+The differences are in what the agent **recommended** before I answered:
+
+| Decision | Agent recommended | I did | Affected | Effect |
+|---|---|---|---|---|
+| Zero-turnout precincts | Drop | Keep | 5,218 rows | No change to vote totals, but removes precincts from maps and counts |
+| Candidate slots | Collapse to party totals | Keep 5 `CNG` columns | 5 columns | Merges the two same-party candidates in CDs 12, 16, 34 early |
+| Output shape | ~15 renamed House columns | 54 columns, original names | ~39 columns | Drops every other race |
+
+The agent also made two errors: it typed made-up "official" House results
+into its code from memory (`47L, 224000, 130000 # Barragan / Rivas (approx)`),
+and its summary calls the dropped precinct a "Tulare row" when its own output
+shows Orange County (FIPS 6059).
+
+**Official totals:** both files sum to 15,103,948 House votes, 7,295 short of
+the official 15,111,243 (the same as in Project 4), and the largest district
+gap is ___% for both. The shortfall comes from the suppressed precincts. As
+the agent pointed out, these are all precincts with 1 to 9 ballots, so the NAs
+aren't missing at random and district totals always come out slightly low.
 
 ## Part 7: Your Verdict
 
-[A paragraph or two.]
+If I had to publish answers, I'd say 151,525 new ZEVs were sold in California in the first half of 2026: 132,453 electric, 18 901 plug-in hybrids, and 171 hydrogen. I'd mention that the CEC says this year's numbers are still preliminary. I wouldn't publish a ZEV share at all, because the data only counts ZEVs, so there's nothing to divide by. I'd let the agent do something like Project 2 for me, but I'd still check its work. It got every number right, which honestly surprised me, but it also tried to open my own report, made up a function that doesn't exist, and gpt-oss tried to pull a link that looked fake. For cleaning, I'd only use it to find problems. Its audit was really thorough and caught things I hadn't thought about, but if I'd just clicked "Recommended" every time, it would have thrown out over 5,000 precincts, and at one point it typed in "official" results from memory. Our files only ended up matching because I made the calls.
+
+My advice to someone new: only give it the folder it actually needs, and say no when it asks for anything outside that. Don't trust a number just because it sounds confident. Check that some code actually printed it. And don't let "Recommended" make the decision for you, because the agent doesn't know what your analysis is for.
+
