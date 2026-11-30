@@ -1,6 +1,6 @@
 ---
 title: Second Opinion
-author: Your Name Here
+author: John Mathison
 format:
   html:
     embed-resources: true
@@ -34,14 +34,31 @@ zev <- read_excel(
 
 ```{r}
 #| label: original-code
-# Your Project 2 code for 2026 so far: the total, the totals by fuel type,
-# and the share (or your explanation of why you couldn't compute it).
+zev |>
+  filter(`Data Year` == 2026) |>
+  summarize(total_sales = sum(`Number of Vehicles`))
+
+# From Project 2: 2026 totals by fuel type
+zev |>
+  filter(`Data Year` == 2026) |>
+  group_by(FUEL_TYPE) |>
+  summarize(total_sales = sum(`Number of Vehicles`))
+
+# From Project 2: the share could not be computed from this data (see b).
 ```
 
-[Your answers from Project 2. Label any you redid.]
+1. In 2026 so far (Q1 and Q2, the data runs through June 30, 2026), 151,525 new ZEVs were sold in California: 132,453 battery-electric (BEV), 18,901 plug-in hybrid (PHEV), and 171 hydrogen fuel-cell (FCEV). These match the CEC dashboard.
+2. I could not compute the ZEV share, because the data only count ZEVs and not gas or hybrid vehicles, so there is no total.
 
-a. **One row of the County sheet represents, and so how I counted vehicles:** [Your answer here.]
-b. **The share's denominator:** [Your answer here.]
+a. **One row of the County sheet represents, and so how I counted vehicles:**
+One row is the number of new ZEVs for one year, quarter, county, fuel type,
+make, and model, so I counted vehicles by summing `Number of Vehicles`, not
+by counting rows.
+
+b. **The share's denominator:** The share needs the total number of new
+light-duty vehicles of all fuel types sold in California in the same 2026
+quarters, counted the same way (new registrations). The County sheet only
+includes ZEVs, so that total has to come from outside the data.
 
 ## Part 2: Hand It Off
 
