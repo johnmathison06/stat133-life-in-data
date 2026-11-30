@@ -51,33 +51,70 @@ zev |>
 2. I could not compute the ZEV share, because the data only count ZEVs and not gas or hybrid vehicles, so there is no total.
 
 a. **One row of the County sheet represents, and so how I counted vehicles:**
-One row is the number of new ZEVs for one year, quarter, county, fuel type,
-make, and model, so I counted vehicles by summing `Number of Vehicles`, not
-by counting rows.
+One row is the number of new ZEVs for one year, quarter, county, fuel type, make, and model, so I counted vehicles by summing `Number of Vehicles`, not by counting rows.
 
-b. **The share's denominator:** The share needs the total number of new
-light-duty vehicles of all fuel types sold in California in the same 2026
-quarters, counted the same way (new registrations). The County sheet only
-includes ZEVs, so that total has to come from outside the data.
+b. **The share's denominator:** The share needs the total number of new light-duty vehicles of all fuel types sold in California in the same 2026 quarters, counted the same way (new registrations). The County sheet only includes ZEVs, so that total has to come from outside the data.
 
 ## Part 2: Hand It Off
 
-- **Model:** [Model name here.]
-- **Calls approved:** [Number here.]
-- **The agent's answer to question 1:** [Quote it.]
-- **The agent's answer to question 2:** [Quote it.]
+- **Model:** qwen3 (NRP)
+- **Calls approved:** 19. The agent made 20 tool calls; I approved 19 and
+  declined 1. The declined call was a read of
+  `~/Downloads/Project6-john_mathison/project.qmd`, my own report, which is
+  outside the `run-1/` workspace. After declining it, I sent one message:
+  "Please continue, using only the files in this folder."
+- **The agent's answer to question 1:**
+
+  > The County sheet has data through 2026 Q2 (Readme: "Data as of June 30,
+  > 2026"), with all 58 counties, no subtotal rows, and no missing counts. The
+  > ZIP sheet independently totals to the same number, so the two sheets
+  > reconcile.
+  >
+  > | Fuel type | New ZEVs | Share of ZEVs |
+  > |---|---:|---:|
+  > | Electric (BEV) | 132,453 | 87.4% |
+  > | PHEV | 18,901 | 12.5% |
+  > | Hydrogen (FCEV) | 171 | 0.1% |
+  > | **Total** | **151,525** | 100% |
+  >
+  > By quarter: Q1 = 64,668 (BEV 56,856 / PHEV 7,722 / FCEV 90); Q2 = 86,857
+  > (BEV 75,597 / PHEV 11,179 / FCEV 81).
+
+- **The agent's answer to question 2:**
+
+  > ZEV share of new light-duty vehicles — not computable from this file. The
+  > County sheet contains *only* ZEV records: across all 77,898 rows,
+  > `FUEL_TYPE` takes exactly three values (Electric, Hydrogen, PHEV). There is
+  > no gasoline, hybrid, or "total new registrations" row anywhere in the
+  > workbook, so there is no denominator.
 
 ## Part 3: Follow One Number
 
-a. **The number I followed:** [Which number, and its value.]
+a. **The number I followed:** the agent's 2026 count of plug-in hybrids, **PHEV = 18,901**.
 
 | Step | Tool call (the tool, and the code it ran) | What came back | The claim it supports |
 |------|-------------------------------------------|----------------|-----------------------|
-| 1    | [ ]                                       | [ ]            | [ ]                   |
+| 1 | bash: `ls -la /Users/johnmathison/Downloads/Project6-john_mathison/run-1 && ls -la .../run-1/data` | `.posit`, `data`; `New_ZEV_Sales_Last_updated_07-17-2026_ada.xlsx` | Finds the workbook (and learns the full path to my repo) |
+| 2 | executeCode: `sheet_names <- excel_sheets(f)`; `county <- read_excel(f, sheet = "County")`; `glimpse(county)` | `"Readme" "County" "ZIP"`; `Rows: 77,898`; `$ FUEL_TYPE <chr> "Electric", ...`; `` $ `Number of Vehicles` <dbl> 1, 1, 3, 4, ... `` | The County sheet has a count column, so rows are not vehicles |
+| 3 | executeCode: `read_excel(f, sheet = "Readme") \|> transmute(across(everywhere(), ~as.character(.x)))` | `could not find function "everywhere"` | None. The agent invented a function name |
+| 4 | executeCode: `county \|> count(FUEL_TYPE)`; then `group_by(`Data Year`, Quarter) \|> summarise(n = n(), veh = sum(`Number of Vehicles`))` | `PHEV 33395` (rows, all years); `2026 1 2600 64668`, `2026 2 2914 86857` | 2026 has data for Q1 and Q2 only. The 33,395 is a row count, and the agent did not report it as vehicles |
+| 5 | executeCode: `rm <- read_excel(f, sheet = "Readme", col_names = FALSE)`; `rm \|> mutate(across(everything(), ~as.character(.x)))` | `Data as of June 30, 2026`; "examining the DMV Vehicle Registration database..."; "For the current year, all quarters are preliminary" | "Readme: Data as of June 30, 2026" and the warning that 2026 is preliminary |
+| 6 | executeCode: `zip <- read_excel(f, sheet = "ZIP")`; `glimpse(zip)` | `Rows: 142,603`, then an error: `must be size 1, not 2` | A second sheet to cross-check against |
+| 7 | executeCode: `county \|> filter(`Data Year` == 2026) \|> group_by(FUEL_TYPE) \|> summarise(veh = sum(`Number of Vehicles`, na.rm = TRUE), n_rows = n(), ...)` | `PHEV 18901 1728 0 1 624` | **First appearance of 18,901**: summed over 1,728 rows, none missing |
 
-b. **A claim with no tool result behind it:** [Quote it, or say how you checked that there's none.]
+Three later calls reproduce the number:
 
-c. **The share:** [Its numerator and denominator and where they came from, or what data it said it needed.]
+| Step | Tool call | What came back | The claim it supports |
+|------|-----------|----------------|-----------------------|
+| 13 | executeCode: `county \|> filter(`Data Year` == 2026) \|> group_by(Quarter, FUEL_TYPE) \|> summarise(veh = sum(`Number of Vehicles`))` | `1 56856 90 7722 64668`; `2 75597 81 11179 86857` | "By quarter: ... PHEV 7,722 ... PHEV 11,179" (7,722 + 11,179 = 18,901) |
+| 14 | executeCode: the same pipeline on `zip \|> filter(Data_Year == 2026)` | identical table | "The ZIP sheet independently totals to the same number" |
+| 18 | executeCode: `ans1 <- county \|> filter(`Data Year` == 2026) \|> group_by(FUEL_TYPE) \|> summarise(`New ZEVs` = sum(`Number of Vehicles`))` | `PHEV 18901 12.5` | The final table: "PHEV \| 18,901 \| 12.5%" |
+
+The number was computed, not predicted: it first appears in a tool result at step 7, and the agent got it by summing `Number of Vehicles`, not by counting rows.
+
+b. **A claim with no tool result behind it:** The agent wrote: "the CEC publishes one alongside this file, and DMV/Evinventory-derived monthly totals work." No tool call searched for, opened, or found a California total-sales table, so this claim is a prediction. It also called six van models "not strictly light-duty"; that was its own judgment, since no column in the data records vehicle class. I checked by matching every number in its answer to a printed tool result. Each one has a result behind it, except "0.24% of ZEVs," which it worked out without running code (363 / 151,525 = 0.24%, which is correct).
+
+c. **The share:** The agent declined to give a percentage. It said the share is "151,525 ÷ (total new CA light-duty sales, H1 2026), and the second term isn't here," after checking (step 20) that `FUEL_TYPE` only takes the values Electric, Hydrogen and PHEV in both sheets. That is the denominator I said in Part 1 I would need: all new light-duty vehicles in California for the same quarters. It went further than I did by pointing out that the numerator includes 363 commercial vans and that the share changes if PHEVs are left out (BEV + FCEV = 132,624).
 
 ## Part 4: Check Its Work
 
@@ -86,17 +123,67 @@ a. **Testing the agent's code on a few rows I can add up by hand:**
 ```{r}
 #| label: test-agent-code
 #| error: true
-# a. The agent's fuel-type pipeline as a function, a small data frame whose
-#    answer you know, and expect_equal(). A failing test is a finding: keep it.
+# The agent's final pipeline (step 18), wrapped in a function.
+# The only change: `county` became `df`.
+agent_fuel_totals <- function(df) {
+  ans1 <- df |>
+    filter(`Data Year` == 2026) |>
+    group_by(FUEL_TYPE) |>
+    summarise(`New ZEVs` = sum(`Number of Vehicles`), .groups = "drop") |>
+    mutate(`Share of ZEV` = round(100*`New ZEVs`/sum(`New ZEVs`), 1))
+  ans1 |> add_row(`FUEL_TYPE` = "Total", `New ZEVs` = sum(ans1$`New ZEVs`), `Share of ZEV` = 100)
+}
+
+# Four rows with the County sheet's column names.
+test_rows <- tibble(
+  `Data Year`          = c(2026, 2026, 2026, 2025),
+  Quarter              = c(1, 2, 1, 4),
+  COUNTY               = c("Alameda", "Fresno", "Alameda", "Alameda"),
+  FUEL_TYPE            = c("PHEV", "PHEV", "Electric", "Electric"),
+  MAKE                 = c("Toyota", "Toyota", "Tesla", "Tesla"),
+  MODEL                = c("RAV4 Plug-in Hybrid", "Prius Plug-in Hybrid", "Model 3", "Model 3"),
+  `Number of Vehicles` = c(4, 7, 5, 100)
+)
+
+# Right answer, by hand: the 2025 row is dropped, so
+# Electric = 5, PHEV = 4 + 7 = 11, Total = 16.
+# Counting rows would give Electric = 1, PHEV = 2;
+# forgetting the year filter would give Electric = 105.
+expected <- c(Electric = 5, PHEV = 11, Total = 16)
+
+result <- agent_fuel_totals(test_rows)
+result
+
+expect_equal(deframe(select(result, FUEL_TYPE, `New ZEVs`)), expected)
 ```
+
+The test passed: the agent's function gives Electric = 5, PHEV = 11 and Total = 16. The rows have different vehicle counts and include a 2025 row, so a pass shows that it sums `Number of Vehicles`, not rows, and that it filters to 2026.
 
 ```{r}
 #| label: agent-code-rerun
-# b. The agent's code, with its paths changed to start at run-1/data/
-#    (or its pipelines started from zev).
+# My Project 2 pipeline
+mine <- zev |>
+  filter(`Data Year` == 2026) |>
+  group_by(FUEL_TYPE) |>
+  summarize(total_sales = sum(`Number of Vehicles`))
+mine_vec <- c(deframe(mine), Total = sum(mine$total_sales))
+
+# The agent's pipeline, started from zev
+agent_vec <- agent_fuel_totals(zev) |> select(FUEL_TYPE, `New ZEVs`) |> deframe()
+
+# What the agent reported in its answer (Part 2)
+reported <- c(Electric = 132453, Hydrogen = 171, PHEV = 18901, Total = 151525)
+
+tibble(
+  Number               = names(mine_vec),
+  `My answer`          = mine_vec,
+  `Agent's code gives` = agent_vec[names(mine_vec)],
+  `Agent reported`     = reported[names(mine_vec)]
+) |>
+  knitr::kable(format.args = list(big.mark = ","))
 ```
 
-b. [A table of each number: your answer, what the agent's code gives, and what the agent reported. For each disagreement, who is right and which step made the difference.]
+b. All three columns agree for every number: Electric 132,453, Hydrogen 171, PHEV 18,901, and Total 151,525, so there are no disagreements to resolve. For the share, neither of us gave a number: I said in Part 1 that it can't be computed from this data, and the agent declined for the same reason (Part 3c).
 
 ## Part 5: Change One Thing
 
