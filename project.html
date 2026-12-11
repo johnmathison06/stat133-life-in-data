@@ -2638,16 +2638,198 @@ each run folder by itself in Positron for that.
 <div class="cell">
 <details class="code-fold">
 <summary>Code</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Your clean data is in project-4/g24-clean.csv, the agent&#39;s is in</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"># run-3/data/clean/, and the official totals are in</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"># project-4/g24-results-by-district.xlsx.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>mine_clean  <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;project-4/g24-clean.csv&quot;</span>,</span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>                        <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">SRPREC_KEY =</span> <span class="st">&quot;c&quot;</span>))</span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>agent_clean <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">&quot;run-3/data/clean/g24-clean.csv&quot;</span>,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                        <span class="at">col_types =</span> <span class="fu">cols</span>(<span class="at">SRPREC_KEY =</span> <span class="st">&quot;c&quot;</span>))</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Shape of each clean file</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a><span class="fu">tibble</span>(</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">data =</span> <span class="fu">c</span>(<span class="st">&quot;Mine (Project 4)&quot;</span>, <span class="st">&quot;Agent (run 3)&quot;</span>),</span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">rows =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(mine_clean), <span class="fu">nrow</span>(agent_clean)),</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">cols =</span> <span class="fu">c</span>(<span class="fu">ncol</span>(mine_clean), <span class="fu">ncol</span>(agent_clean))</span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>) <span class="sc">|&gt;</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">&quot;,&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">data</th>
+<th style="text-align: right;">rows</th>
+<th style="text-align: right;">cols</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mine (Project 4)</td>
+<td style="text-align: right;">25,244</td>
+<td style="text-align: right;">54</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Agent (run 3)</td>
+<td style="text-align: right;">25,244</td>
+<td style="text-align: right;">54</td>
+</tr>
+</tbody>
+</table>
 </div>
-<p>[Where you and the agent decided differently, what each difference does to the data, and how both clean data sets compare with the official district totals.]</p>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Columns one of us kept and the other dropped</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(<span class="fu">names</span>(mine_clean), <span class="fu">names</span>(agent_clean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>character(0)</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">setdiff</span>(<span class="fu">names</span>(agent_clean), <span class="fu">names</span>(mine_clean))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>character(0)</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Precincts one of us kept and the other dropped</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">anti_join</span>(mine_clean, agent_clean, <span class="at">by =</span> <span class="st">&quot;SRPREC_KEY&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="fu">nrow</span>(<span class="fu">anti_join</span>(agent_clean, mine_clean, <span class="at">by =</span> <span class="st">&quot;SRPREC_KEY&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] 0</code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Suppressed precincts left as NA in each file</span></span>
+<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a><span class="fu">c</span>(<span class="at">mine =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(mine_clean<span class="sc">$</span>CNGDEM01)),</span>
+<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">agent =</span> <span class="fu">sum</span>(<span class="fu">is.na</span>(agent_clean<span class="sc">$</span>CNGDEM01)))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output cell-output-stdout">
+<pre><code> mine agent 
+ 1974  1974 </code></pre>
+</div>
+<details class="code-fold">
+<summary>Code</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Both against the official district totals</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a>official <span class="ot">&lt;-</span> <span class="fu">read_excel</span>(<span class="st">&quot;project-4/g24-results-by-district.xlsx&quot;</span>,</span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a>                       <span class="at">col_names =</span> <span class="cn">FALSE</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">rename</span>(<span class="at">label =</span> ...<span class="dv">1</span>, <span class="at">cand1 =</span> ...<span class="dv">2</span>, <span class="at">cand2 =</span> ...<span class="dv">3</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(label <span class="sc">==</span> <span class="st">&quot;District Totals&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">CDDIST =</span> <span class="fu">row_number</span>(),</span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a>         <span class="at">official =</span> <span class="fu">as.numeric</span>(cand1) <span class="sc">+</span> <span class="fu">as.numeric</span>(cand2)) <span class="sc">|&gt;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(CDDIST, official)</span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a>district_totals <span class="ot">&lt;-</span> <span class="cf">function</span>(df, who) {</span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a>  df <span class="sc">|&gt;</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(<span class="at">cng_votes =</span> <span class="fu">rowSums</span>(<span class="fu">across</span>(<span class="fu">starts_with</span>(<span class="st">&quot;CNG&quot;</span>)), <span class="at">na.rm =</span> <span class="cn">TRUE</span>)) <span class="sc">|&gt;</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a>    <span class="fu">group_by</span>(CDDIST) <span class="sc">|&gt;</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a>    <span class="fu">summarise</span>(<span class="st">&quot;{who}&quot;</span> <span class="sc">:</span><span class="er">=</span> <span class="fu">sum</span>(cng_votes))</span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a>official_check <span class="ot">&lt;-</span> official <span class="sc">|&gt;</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">district_totals</span>(mine_clean, <span class="st">&quot;mine&quot;</span>),  <span class="at">by =</span> <span class="st">&quot;CDDIST&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(<span class="fu">district_totals</span>(agent_clean, <span class="st">&quot;agent&quot;</span>), <span class="at">by =</span> <span class="st">&quot;CDDIST&quot;</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">mine_diff =</span> mine <span class="sc">-</span> official, <span class="at">agent_diff =</span> agent <span class="sc">-</span> official)</span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a>official_check <span class="sc">|&gt;</span></span>
+<span id="cb22-23"><a href="#cb22-23" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(<span class="at">official =</span> <span class="fu">sum</span>(official), <span class="at">mine =</span> <span class="fu">sum</span>(mine), <span class="at">agent =</span> <span class="fu">sum</span>(agent),</span>
+<span id="cb22-24"><a href="#cb22-24" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">mine short by</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sum</span>(official) <span class="sc">-</span> <span class="fu">sum</span>(mine),</span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">agent short by</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">sum</span>(official) <span class="sc">-</span> <span class="fu">sum</span>(agent),</span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">largest district gap, mine (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">max</span>(<span class="fu">abs</span>(mine_diff <span class="sc">/</span> official)) <span class="sc">*</span> <span class="dv">100</span>,</span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a>            <span class="st">`</span><span class="at">largest district gap, agent (%)</span><span class="st">`</span> <span class="ot">=</span> <span class="fu">max</span>(<span class="fu">abs</span>(agent_diff <span class="sc">/</span> official)) <span class="sc">*</span> <span class="dv">100</span>) <span class="sc">|&gt;</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>, <span class="at">format.args =</span> <span class="fu">list</span>(<span class="at">big.mark =</span> <span class="st">&quot;,&quot;</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<colgroup>
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 8%">
+<col style="width: 11%">
+<col style="width: 12%">
+<col style="width: 24%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">official</th>
+<th style="text-align: right;">mine</th>
+<th style="text-align: right;">agent</th>
+<th style="text-align: right;">mine short by</th>
+<th style="text-align: right;">agent short by</th>
+<th style="text-align: right;">largest district gap, mine (%)</th>
+<th style="text-align: right;">largest district gap, agent (%)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">15,111,243</td>
+<td style="text-align: right;">15,103,948</td>
+<td style="text-align: right;">15,103,948</td>
+<td style="text-align: right;">7,295</td>
+<td style="text-align: right;">7,295</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Because I answered each of the agent’s questions the way I did in Project 4, the two clean files are identical: 25,244 rows and 54 columns, the same precincts and columns, and the same 1,974 suppressed precincts left as NA. The differences are in what the agent <strong>recommended</strong> before I answered:</p>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Decision</th>
+<th>Agent recommended</th>
+<th>I did</th>
+<th>Affected</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Zero-turnout precincts</td>
+<td>Drop</td>
+<td>Keep</td>
+<td>5,218 rows</td>
+<td>No change to vote totals, but removes precincts from maps and counts</td>
+</tr>
+<tr class="even">
+<td>Candidate slots</td>
+<td>Collapse to party totals</td>
+<td>Keep 5 <code>CNG</code> columns</td>
+<td>5 columns</td>
+<td>Merges the two same-party candidates in CDs 12, 16, 34 early</td>
+</tr>
+<tr class="odd">
+<td>Output shape</td>
+<td>~15 renamed House columns</td>
+<td>54 columns, original names</td>
+<td>~39 columns</td>
+<td>Drops every other race</td>
+</tr>
+</tbody>
+</table>
+<p>The agent also made two errors: it typed made-up “official” House results into its code from memory (<code>47L, 224000, 130000 # Barragan / Rivas (approx)</code>), and its summary calls the dropped precinct a “Tulare row” when its own output shows Orange County (FIPS 6059).</p>
+<p><strong>Official totals:</strong> both files sum to 15,103,948 House votes, 7,295 short of the official 15,111,243 (the same as in Project 4), and the largest district gap is ___% for both. The shortfall comes from the suppressed precincts. As the agent pointed out, these are all precincts with 1 to 9 ballots, so the NAs aren’t missing at random and district totals always come out slightly low.</p>
 </section>
 <section id="part-7-your-verdict" class="level2">
 <h2 class="anchored" data-anchor-id="part-7-your-verdict">Part 7: Your Verdict</h2>
-<p>[A paragraph or two.]</p>
+<p>If I had to publish answers, I’d say 151,525 new ZEVs were sold in California in the first half of 2026: 132,453 electric, 18 901 plug-in hybrids, and 171 hydrogen. I’d mention that the CEC says this year’s numbers are still preliminary. I wouldn’t publish a ZEV share at all, because the data only counts ZEVs, so there’s nothing to divide by. I’d let the agent do something like Project 2 for me, but I’d still check its work. It got every number right, which honestly surprised me, but it also tried to open my own report, made up a function that doesn’t exist, and gpt-oss tried to pull a link that looked fake. For cleaning, I’d only use it to find problems. Its audit was really thorough and caught things I hadn’t thought about, but if I’d just clicked “Recommended” every time, it would have thrown out over 5,000 precincts, and at one point it typed in “official” results from memory. Our files only ended up matching because I made the calls.</p>
+<p>My advice to someone new: only give it the folder it actually needs, and say no when it asks for anything outside that. Don’t trust a number just because it sounds confident. Check that some code actually printed it. And don’t let “Recommended” make the decision for you, because the agent doesn’t know what your analysis is for.</p>
 </section>
 
 </main>
